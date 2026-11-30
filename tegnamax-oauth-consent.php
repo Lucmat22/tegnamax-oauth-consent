@@ -12,14 +12,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-/**
- * URL del endpoint de configuracion publica (Edge Function de Supabase que
- * entrega la URL del proyecto y la clave publicable). Es configurable y por
- * defecto queda VACIA: definela en wp-config.php con
- * define('TEGNAMAX_OAUTH_CONFIG_URL', 'https://TU-PROYECTO.supabase.co/functions/v1/oauth-consent?config=1');
- * o en tiempo de ejecucion con el filtro 'tegnamax_oauth_config_url'.
- * Sin configurarla, la pantalla de consentimiento muestra un error claro.
- */
+
 if (!defined('TEGNAMAX_OAUTH_CONFIG_URL')) {
     define('TEGNAMAX_OAUTH_CONFIG_URL', '');
 }
@@ -161,9 +154,6 @@ function tegnamax_oauth_render_consent()
     async function decide(approved) {
       document.getElementById('approve').disabled = true; document.getElementById('deny').disabled = true;
 
-      // Native Supabase flow: approveAuthorization() returns the FINAL redirect_url
-      // (Google's redirect_uri) with Supabase's own authorization_code + state embedded.
-      // Gemini exchanges that code at Supabase's /oauth/token endpoint natively.
       const result = approved
         ? await supabase.auth.oauth.approveAuthorization(authorizationId)
         : await supabase.auth.oauth.denyAuthorization(authorizationId);
